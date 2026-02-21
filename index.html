@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雙和優質房產資訊站</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4a5568;
+            --accent-rent: #48bb78;
+            --accent-sale: #f56565;
+            --bg: #f7fafc;
+            --chat-primary: #4a5568;
+            --chat-user: #4299e1;
+        }
+        body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); margin: 0; padding: 0; color: #2d3748; }
+        header { background: white; padding: 40px 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; padding-bottom: 80px; }
+
+        .card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-bottom: 40px; }
+        .card-header { padding: 15px 25px; color: white; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .rent-header { background: var(--accent-rent); }
+        .sale-header { background: var(--accent-sale); }
+
+        .card-body { padding: 25px; }
+        .property-img { width: 100%; aspect-ratio: 4/3; background-color: #edf2f7; object-fit: cover; border-radius: 10px; margin-bottom: 20px; }
+
+        /* Gallery Slider */
+        .gallery { position: relative; width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+        .gallery-track { display: flex; transition: transform 0.3s ease; }
+        .gallery-track img { width: 100%; aspect-ratio: 4/3; object-fit: cover; flex-shrink: 0; }
+        .gallery-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 36px; height: 36px; border-radius: 50%; border: none;
+            background: rgba(0,0,0,0.5); color: white; font-size: 18px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            z-index: 2; transition: background 0.2s;
+        }
+        .gallery-btn:hover { background: rgba(0,0,0,0.7); }
+        .gallery-btn.prev { left: 8px; }
+        .gallery-btn.next { right: 8px; }
+        .gallery-counter {
+            position: absolute; bottom: 8px; right: 8px;
+            background: rgba(0,0,0,0.5); color: white; padding: 3px 10px;
+            border-radius: 12px; font-size: 0.75rem; z-index: 2;
+        }
+
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px; }
+        .info-item { font-size: 0.95rem; }
+        .info-item b { color: var(--primary); }
+
+        .description { line-height: 1.8; color: #4a5568; background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+
+        .contact-btn { display: block; width: 100%; padding: 15px; text-align: center; background: var(--primary); color: white; text-decoration: none; border-radius: 10px; font-weight: bold; transition: opacity 0.2s; box-sizing: border-box; }
+        .contact-btn:hover { opacity: 0.9; }
+
+        .tag { padding: 4px 10px; border-radius: 5px; font-size: 0.8rem; background: rgba(255,255,255,0.2); }
+
+        /* ===== Chat Widget ===== */
+        #chat-toggle {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            width: 60px; height: 60px; border-radius: 50%; border: none;
+            background: var(--chat-primary); color: white; font-size: 28px;
+            cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        #chat-toggle:hover { transform: scale(1.08); box-shadow: 0 6px 25px rgba(0,0,0,0.3); }
+        #chat-toggle .badge {
+            position: absolute; top: -2px; right: -2px;
+            background: #f56565; color: white; font-size: 11px; font-weight: bold;
+            width: 20px; height: 20px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        #chat-window {
+            position: fixed; bottom: 96px; right: 24px; z-index: 9998;
+            width: 370px; max-height: 520px; border-radius: 16px;
+            background: white; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none; flex-direction: column; overflow: hidden;
+            font-size: 0.92rem;
+        }
+        #chat-window.open { display: flex; }
+
+        @media (max-width: 480px) {
+            #chat-window {
+                width: calc(100vw - 20px); right: 10px; bottom: 90px;
+                max-height: calc(100vh - 120px);
+            }
+        }
+
+        #chat-header {
+            background: var(--chat-primary); color: white; padding: 16px 18px;
+            display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+        }
+        #chat-header .avatar { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        #chat-header .info { flex: 1; }
+        #chat-header .info .name { font-weight: 700; font-size: 0.95rem; }
+        #chat-header .info .status { font-size: 0.75rem; opacity: 0.8; }
+        #chat-close { background: none; border: none; color: white; font-size: 22px; cursor: pointer; padding: 4px; opacity: 0.7; }
+        #chat-close:hover { opacity: 1; }
+
+        #chat-messages {
+            flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+            min-height: 250px; max-height: 340px;
+        }
+
+        .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; line-height: 1.6; word-break: break-word; animation: msgIn 0.25s ease-out; }
+        @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .msg.bot { background: #f0f2f5; color: #2d3748; align-self: flex-start; border-bottom-left-radius: 4px; }
+        .msg.user { background: var(--chat-user); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        .msg .tg-link { display: inline-block; margin-top: 6px; padding: 6px 12px; background: var(--chat-primary); color: white; border-radius: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+        .msg .tg-link:hover { opacity: 0.9; }
+
+        .quick-buttons { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; }
+        .quick-btn {
+            padding: 7px 14px; border-radius: 18px; border: 1.5px solid #cbd5e0;
+            background: white; color: #4a5568; font-size: 0.82rem; cursor: pointer;
+            transition: all 0.15s; font-family: inherit;
+        }
+        .quick-btn:hover { background: #edf2f7; border-color: #a0aec0; }
+
+        .typing-dots { display: flex; gap: 4px; padding: 10px 14px; }
+        .typing-dots span { width: 7px; height: 7px; border-radius: 50%; background: #a0aec0; animation: dot 1.2s infinite; }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dot { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+        #chat-input-area {
+            display: flex; padding: 12px; border-top: 1px solid #e2e8f0; gap: 8px; flex-shrink: 0;
+        }
+        #chat-input {
+            flex: 1; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 22px;
+            font-family: inherit; font-size: 0.9rem; outline: none; transition: border-color 0.15s;
+        }
+        #chat-input:focus { border-color: var(--chat-user); }
+        #chat-send {
+            width: 40px; height: 40px; border-radius: 50%; border: none;
+            background: var(--chat-user); color: white; font-size: 18px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.15s;
+        }
+        #chat-send:hover { opacity: 0.85; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🏠 房產主動經營中心</h1>
+        <p style="color: #a0aec0;">屋主自租自售 · 真實資訊 · 誠信交易</p>
+    </header>
+
+    <div class="container">
+        <!-- 永和出租 -->
+        <div class="card">
+            <div class="card-header rent-header">
+                <span>永和區 · 優質自租</span>
+                <span class="tag">出租中</span>
+            </div>
+            <div class="card-body">
+                <div class="gallery" id="gallery-yonghe">
+                    <div class="gallery-track">
+                        <img src="images/8F4CD54A-C51F-46C0-B8A1-672ECCF879AF.jpeg" alt="房間-床">
+                        <img src="images/C58F1A56-A15B-403A-811E-E6F48E8D7B5A.jpeg" alt="房間-書桌與床">
+                        <img src="images/EDAF1C66-D099-4B32-BE5F-6D35BB8ECDDA.jpeg" alt="房間-床與窗">
+                        <img src="images/573BFE52-0874-4BF5-B4D5-E665683F2F4F.jpeg" alt="房間-衣櫃書架">
+                        <img src="images/F1B67A20-D611-4D1A-8617-E476AE8DA752.jpeg" alt="房間-木地板">
+                        <img src="images/EB4378C1-2214-4569-8258-E1A46A400816.jpeg" alt="樓梯走廊">
+                        <img src="images/6506B381-C0CE-493F-865F-7A0FEBE61C1C.jpeg" alt="房間角落">
+                        <img src="images/A41F2918-DD24-4848-8C30-114017729CEE.jpeg" alt="浴室">
+                        <img src="images/3B2FA13C-0D84-42D9-AB89-C52BE65FF2F7.jpeg" alt="浴室2">
+                        <img src="images/063CA019-22BB-4D6F-B745-7DC30AAE31E1.jpeg" alt="廁所">
+                    </div>
+                    <button class="gallery-btn prev" onclick="slideGallery('gallery-yonghe',-1)">&#10094;</button>
+                    <button class="gallery-btn next" onclick="slideGallery('gallery-yonghe',1)">&#10095;</button>
+                    <div class="gallery-counter"><span id="gallery-yonghe-idx">1</span>/10</div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-item"><b>💰 租金：</b>NT$5,000 / 月（水電另計）</div>
+                    <div class="info-item"><b>📏 坪數：</b>約 5-6 坪</div>
+                    <div class="info-item"><b>🏢 型態：</b>雅房</div>
+                    <div class="info-item"><b>🚇 交通：</b><a href="https://www.google.com/maps/place/%E7%A6%8F%E5%92%8C%E6%A9%8B(%E6%B0%B8%E5%85%83%E8%B7%AF)/@25.00299,121.522759,21z" target="_blank" style="color:#4299e1;text-decoration:none;">永和區永元路128巷 📍</a> (樓下公車站)</div>
+                </div>
+                <div class="description">
+                    ✨ <b>屋主直租，免仲介費！</b><br>
+                    4-5樓，採光通風良好，具備冷氣、洗衣機、書桌、單人床，環境單純安靜。附近有運動中心，非常適合在雙北工作的上班族或學生。
+                </div>
+                <a href="tel:0979769839" class="contact-btn">📞 打電話預約看房</a>
+            </div>
+        </div>
+
+        <!-- 中和出售 -->
+        <div class="card">
+            <div class="card-header sale-header">
+                <span>中和區 · 優質自租</span>
+                <span class="tag">出租中</span>
+            </div>
+            <div class="card-body">
+                <div class="gallery" id="gallery-zhonghe">
+                    <div class="gallery-track">
+                        <img src="images/zhonghe/32B29E9B-08CE-4A75-B789-0CFE916A81AC.jpeg" alt="一樓空間">
+                        <img src="images/zhonghe/5268F2EE-1BB9-4490-8983-3EEC052C7C2A.jpeg" alt="一樓空間2">
+                        <img src="images/zhonghe/0E12E89F-0D42-4F8E-94B9-8335A82ADF2F.jpeg" alt="空間">
+                        <img src="images/zhonghe/2AFEE6C4-10A6-4203-AA1B-BCAE091BEEA8.jpeg" alt="空間">
+                        <img src="images/zhonghe/2E756B5D-61CA-4CAE-8C97-224D5A87F5FA.jpeg" alt="空間">
+                        <img src="images/zhonghe/31D739FE-0586-4170-833C-CBD7ABECCFF2.jpeg" alt="空間">
+                        <img src="images/zhonghe/34F68C31-43F1-4D1D-83BF-3C306D087AF0.jpeg" alt="空間">
+                        <img src="images/zhonghe/44C257A0-E3CA-4F4E-BE2B-DD4DF5B7C374.jpeg" alt="空間">
+                        <img src="images/zhonghe/4F931A98-8063-4132-9295-B35DBA67B47B.jpeg" alt="空間">
+                        <img src="images/zhonghe/526D5DCE-4B8A-4D64-941E-B91544690152.jpeg" alt="空間">
+                        <img src="images/zhonghe/548262B2-FD24-45B6-B810-49FD0A49689E.jpeg" alt="空間">
+                        <img src="images/zhonghe/569BA7BD-8205-4794-A2A1-4CBE643BCB61.jpeg" alt="空間">
+                        <img src="images/zhonghe/5ED4E64F-BAA8-44D0-BF18-909675CF81AC.jpeg" alt="空間">
+                        <img src="images/zhonghe/6843938A-52BA-4578-B10A-B87198B732E4.jpeg" alt="空間">
+                        <img src="images/zhonghe/72EB57EA-8D2A-4BB3-B875-86727B2155C1.jpeg" alt="空間">
+                        <img src="images/zhonghe/7D193E27-58C6-4CE5-B244-231C313B8D96.jpeg" alt="空間">
+                        <img src="images/zhonghe/7DF800DF-AA39-4FAF-83F4-7C998E892B8A.jpeg" alt="空間">
+                        <img src="images/zhonghe/8F32A8EE-45A6-48CA-9F4D-4A47C191892C.jpeg" alt="空間">
+                        <img src="images/zhonghe/9BD95C66-2BE5-4E5E-84BB-6F9CE329E876.jpeg" alt="空間">
+                        <img src="images/zhonghe/9D4C4E4E-5E03-4DB8-A41D-2909B1E3FA98.jpeg" alt="空間">
+                        <img src="images/zhonghe/B2665497-2551-429B-B1DD-D2DAA0E31327.jpeg" alt="空間">
+                        <img src="images/zhonghe/B3943AC1-8F51-41F0-8E35-90A8AD9EDCCC.jpeg" alt="空間">
+                        <img src="images/zhonghe/C4154C49-F8C4-487F-884C-E3E26A7475FF.jpeg" alt="空間">
+                        <img src="images/zhonghe/FBED0845-24B2-4F8C-BF82-E3C3175E4F9A.jpeg" alt="空間">
+                        <img src="images/zhonghe/FC256B55-90FC-43A8-B3CE-93FB60E8BF96.jpeg" alt="空間">
+                    </div>
+                    <button class="gallery-btn prev" onclick="slideGallery('gallery-zhonghe',-1)">&#10094;</button>
+                    <button class="gallery-btn next" onclick="slideGallery('gallery-zhonghe',1)">&#10095;</button>
+                    <div class="gallery-counter"><span id="gallery-zhonghe-idx">1</span>/25</div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-item"><b>💰 租金：</b>NT$55,000 / 月</div>
+                    <div class="info-item"><b>📏 坪數：</b>約 40-50 坪</div>
+                    <div class="info-item"><b>🏢 型態：</b>1樓+地下室</div>
+                    <div class="info-item"><b>📍 位置：</b>中和區和平街24巷1號</div>
+                </div>
+                <div class="description">
+                    🚀 <b>屋主直租，免仲介費！</b><br>
+                    一樓店面含地下室使用，坪數約40-50坪，空間寬敞。適合開店、辦公或倉儲使用。
+                </div>
+                <a href="tel:0979769839" class="contact-btn">📞 打電話聯繫屋主</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Chat Widget ===== -->
+    <button id="chat-toggle" onclick="toggleChat()">
+        💬
+        <span class="badge" id="chat-badge" style="display:none">1</span>
+    </button>
+
+    <div id="chat-window">
+        <div id="chat-header">
+            <div class="avatar">🏠</div>
+            <div class="info">
+                <div class="name">房產小助手</div>
+                <div class="status">隨時為您服務</div>
+            </div>
+            <button id="chat-close" onclick="toggleChat()">&times;</button>
+        </div>
+        <div id="chat-messages"></div>
+        <div class="quick-buttons" id="quick-buttons"></div>
+        <div id="chat-input-area">
+            <input id="chat-input" type="text" placeholder="輸入您的問題..." autocomplete="off">
+            <button id="chat-send" onclick="sendMessage()">&#10148;</button>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        const PHONE_NUMBER = '0979769839';
+        let chatOpen = false;
+        let firstOpen = true;
+
+        // Intent definitions
+        const intents = [
+            {
+                keywords: ['租金','多少錢','月租','價格','費用','房租','租','便宜','貴'],
+                responses: [
+                    '永和的房間月租是 <b>NT$5,000</b>，水電另外計算，屋主直租免仲介費喔！CP值很高 💰',
+                    '月租金 <b>NT$5,000</b>（水電另計），不需要仲介費！這個價格在永和算是非常實惠的 😊',
+                ]
+            },
+            {
+                keywords: ['坪數','幾坪','多大','面積','大小','空間','坪'],
+                responses: [
+                    '房間大約 <b>5-6 坪</b>，空間配置有木地板、書桌和單人床，採光通風都很好 ☀️',
+                    '坪數約 <b>5-6 坪</b>，雖然不算大但格局方正、採光佳，一個人住很舒適！',
+                ]
+            },
+            {
+                keywords: ['設備','冷氣','洗衣機','家具','家電','床','書桌','木地板','冰箱','wifi','網路','廚房','衛浴','廁所'],
+                responses: [
+                    '房間設備包含：<br>❄️ 冷氣<br>👕 洗衣機<br>📚 書桌<br>🛏️ 單人床<br><br>⚠️ 沒有冰箱喔！其他基本生活所需都有，入住很方便！',
+                ]
+            },
+            {
+                keywords: ['在哪','地址','位置','交通','捷運','公車','怎麼去','地點','附近','周邊','生活','機能','運動','永元'],
+                responses: [
+                    '房子在<b>永和區永元路128巷</b>，就在福和橋(永元路)公車站樓上！<br>🚌 樓下就是公車站<br>🏋️ 附近有運動中心<br>📍 <a href="https://www.google.com/maps/place/%E7%A6%8F%E5%92%8C%E6%A9%8B(%E6%B0%B8%E5%85%83%E8%B7%AF)/@25.00299,121.522759,21z" target="_blank" style="color:#4299e1;">點我看地圖</a><br><br>通勤到台北市區非常方便！',
+                ]
+            },
+            {
+                keywords: ['樓層','幾樓','頂樓','加蓋','頂加','樓','屋頂'],
+                responses: [
+                    '房間在 <b>4-5 樓</b>（頂樓加蓋），通風採光都不錯。因為是高樓層，環境也比較安靜 🏢',
+                ]
+            },
+            {
+                keywords: ['看房','預約','參觀','什麼時候','時間','可以看','去看','約'],
+                responses: [
+                    '歡迎預約看房！<b>最近時間都可以配合</b>，直接打電話給陳小姐約時間最快喔 👇',
+                    '看房時間很彈性，<b>最近都可以安排</b>！點下方按鈕打電話給陳小姐預約吧 😊',
+                ],
+                showContact: true
+            },
+            {
+                keywords: ['中和','和平街','地下室','店面','辦公'],
+                responses: [
+                    '中和的物件在<b>和平街24巷1號</b>，1樓+地下室，約 <b>40-50 坪</b>，月租 <b>NT$55,000</b>！適合開店、辦公或倉儲使用。有興趣可以打電話給陳小姐了解 👇',
+                ],
+                showContact: true
+            },
+            {
+                keywords: ['安全','治安','環境','安靜','吵','噪音'],
+                responses: [
+                    '這邊環境<b>單純安靜</b>，是住宅區所以治安不錯。屋主自住同棟也比較放心 🏡',
+                ]
+            },
+            {
+                keywords: ['押金','押','訂金','合約','契約','幾個月'],
+                responses: [
+                    '押金和合約細節建議直接跟陳小姐聊，屋主很好溝通的！打電話聯繫最快 👇',
+                ],
+                showContact: true
+            },
+            {
+                keywords: ['養寵物','寵物','貓','狗','pet'],
+                responses: [
+                    '不好意思，這間房子<b>不能養寵物</b>喔 🙏 如果有其他問題歡迎繼續問我！',
+                ]
+            },
+            {
+                keywords: ['開伙','煮飯','煮','廚房','瓦斯'],
+                responses: [
+                    '關於開伙的規定，建議直接問陳小姐最準確喔！打電話聯繫最快 👇',
+                ],
+                showContact: true
+            },
+            {
+                keywords: ['你好','嗨','哈囉','hi','hello','hey','您好','早安','午安','晚安'],
+                responses: [
+                    '你好！我是房產小助手 🏠 有什麼關於房子的問題都可以問我喔！',
+                    '嗨！歡迎來到房產資訊站 👋 想了解永和出租的房子嗎？隨時問我！',
+                ]
+            },
+            {
+                keywords: ['謝謝','感謝','謝','thank','好的','了解','知道了','ok'],
+                responses: [
+                    '不客氣！如果還有其他問題隨時問我 😊 想看房的話可以直接聯繫屋主喔！',
+                    '很高興能幫到你！有任何問題都歡迎再問 💪',
+                ]
+            },
+        ];
+
+        const defaultResponses = [
+            '這個問題我不太確定，建議直接打電話給陳小姐會比較清楚喔！👇',
+            '好問題！不過這個我需要請陳小姐親自回答你，打電話聯繫最快 👇',
+        ];
+
+        const quickQuestions = [
+            { label: '💰 租金多少？', text: '租金多少' },
+            { label: '📏 房間多大？', text: '房間幾坪' },
+            { label: '🔧 有什麼設備？', text: '有什麼設備' },
+            { label: '📍 在哪裡？', text: '房子在哪裡' },
+            { label: '👀 我要看房', text: '我想預約看房' },
+        ];
+
+        function matchIntent(text) {
+            const lower = text.toLowerCase();
+            let bestMatch = null;
+            let bestScore = 0;
+            for (const intent of intents) {
+                let score = 0;
+                for (const kw of intent.keywords) {
+                    if (lower.includes(kw)) score++;
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = intent;
+                }
+            }
+            return bestMatch;
+        }
+
+        function randomPick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function addMessage(html, isUser) {
+            const msgArea = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'msg ' + (isUser ? 'user' : 'bot');
+            div.innerHTML = html;
+            msgArea.appendChild(div);
+            msgArea.scrollTop = msgArea.scrollHeight;
+        }
+
+        function addContactButton() {
+            const msgArea = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'msg bot';
+            div.innerHTML = '<a class="tg-link" href="tel:' + PHONE_NUMBER + '">📞 打電話給陳小姐</a>';
+            msgArea.appendChild(div);
+            msgArea.scrollTop = msgArea.scrollHeight;
+        }
+
+        function showTyping() {
+            const msgArea = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'msg bot';
+            div.id = 'typing-indicator';
+            div.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+            msgArea.appendChild(div);
+            msgArea.scrollTop = msgArea.scrollHeight;
+        }
+
+        function removeTyping() {
+            const el = document.getElementById('typing-indicator');
+            if (el) el.remove();
+        }
+
+        function showQuickButtons() {
+            const container = document.getElementById('quick-buttons');
+            container.innerHTML = '';
+            quickQuestions.forEach(q => {
+                const btn = document.createElement('button');
+                btn.className = 'quick-btn';
+                btn.textContent = q.label;
+                btn.onclick = function() {
+                    processInput(q.text);
+                    container.innerHTML = '';
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function processInput(text) {
+            if (!text.trim()) return;
+            addMessage(text, true);
+            document.getElementById('chat-input').value = '';
+            document.getElementById('quick-buttons').innerHTML = '';
+
+            showTyping();
+            const delay = 400 + Math.random() * 600;
+            setTimeout(function() {
+                removeTyping();
+                const intent = matchIntent(text);
+                if (intent) {
+                    addMessage(randomPick(intent.responses), false);
+                    if (intent.showContact) {
+                        setTimeout(addContactButton, 300);
+                    }
+                } else {
+                    addMessage(randomPick(defaultResponses), false);
+                    setTimeout(addContactButton, 300);
+                }
+            }, delay);
+        }
+
+        // Gallery slider
+        const galleryState = {};
+        window.slideGallery = function(id, dir) {
+            if (!galleryState[id]) galleryState[id] = 0;
+            const track = document.querySelector('#' + id + ' .gallery-track');
+            const total = track.children.length;
+            galleryState[id] = (galleryState[id] + dir + total) % total;
+            track.style.transform = 'translateX(-' + (galleryState[id] * 100) + '%)';
+            document.getElementById(id + '-idx').textContent = galleryState[id] + 1;
+        };
+
+        // Touch swipe for galleries
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.gallery').forEach(function(g) {
+                let startX = 0;
+                g.addEventListener('touchstart', function(e) { startX = e.touches[0].clientX; });
+                g.addEventListener('touchend', function(e) {
+                    const diff = startX - e.changedTouches[0].clientX;
+                    if (Math.abs(diff) > 40) slideGallery(g.id, diff > 0 ? 1 : -1);
+                });
+            });
+        });
+
+        // Global functions
+        window.toggleChat = function() {
+            chatOpen = !chatOpen;
+            const win = document.getElementById('chat-window');
+            const badge = document.getElementById('chat-badge');
+            if (chatOpen) {
+                win.classList.add('open');
+                badge.style.display = 'none';
+                if (firstOpen) {
+                    firstOpen = false;
+                    setTimeout(function() {
+                        addMessage('你好！我是<b>房產小助手</b> 🏠<br>有任何關於租房的問題都可以問我喔！', false);
+                        showQuickButtons();
+                    }, 300);
+                }
+            } else {
+                win.classList.remove('open');
+            }
+        };
+
+        window.sendMessage = function() {
+            const input = document.getElementById('chat-input');
+            processInput(input.value);
+        };
+
+        // Enter key
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('chat-input').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    processInput(this.value);
+                }
+            });
+
+            // Show badge after 3 seconds
+            setTimeout(function() {
+                if (!chatOpen) {
+                    document.getElementById('chat-badge').style.display = 'flex';
+                }
+            }, 3000);
+        });
+    })();
+    </script>
+
+</body>
+</html>
